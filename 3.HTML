@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Realtime Collaborative Editor — HTML/CSS Mockup</title>
+  <meta name="description" content="Static mockup of a real-time collaborative document editor built using only HTML and CSS (no JS)." />
+  <style>
+    :root{
+      --bg:#0b1220; --panel:#071026; --muted:#94a3b8; --accent:#7c3aed; --accent2:#06b6d4; --ok:#10b981; --danger:#ef4444;
+      --glass:rgba(255,255,255,0.02); --radius:12px; font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial;
+      color:#e6eef8; --max-width:1100px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,#041021 0%,var(--bg) 100%);}
+    a{color:inherit;text-decoration:none}
+
+    header{display:flex;align-items:center;justify-content:space-between;padding:18px;max-width:var(--max-width);margin:0 auto}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#4f46e5);display:flex;align-items:center;justify-content:center;font-weight:800}
+    .title{font-weight:700;font-size:18px}
+
+    .collab{display:flex;gap:8px;align-items:center}
+    .avatar{width:36px;height:36px;border-radius:8px;background:#0f1724;display:flex;align-items:center;justify-content:center;font-weight:700;border:2px solid rgba(255,255,255,0.03);position:relative}
+    .status-dot{position:absolute;right:-4px;bottom:-4px;width:12px;height:12px;border-radius:999px;border:2px solid var(--panel)}
+    .status-online{background:var(--ok)}
+    .status-editing{background:var(--accent)}
+
+    main{max-width:var(--max-width);margin:18px auto;padding:18px;display:grid;grid-template-columns:1fr 320px;gap:18px}
+
+    /* Editor panel */
+    .editor-card{background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);padding:18px;border-radius:12px;min-height:70vh;position:relative;overflow:hidden}
+    .doc-toolbar{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+    .tool{background:var(--glass);padding:8px;border-radius:8px;font-size:13px}
+    .tool.active{background:linear-gradient(90deg,var(--accent),#4f46e5)}
+
+    .doc-title{font-size:16px;font-weight:700}
+    .meta{color:var(--muted);font-size:13px}
+
+    /* document area — editable but static for mockup */
+    .doc{background:#041122;border-radius:10px;padding:18px;min-height:56vh;outline:none;color:inherit}
+    .doc p{line-height:1.65;margin:14px 0}
+    .doc h2{margin:14px 0}
+
+    /* Simulated collaborator cursors (static visuals only) */
+    .cursor{position:absolute;padding:6px 8px;border-radius:6px;font-size:12px;color:#022;font-weight:700;transform:translateY(-24px)}
+    .cursor .caret{display:inline-block;width:2px;height:18px;background:#022;vertical-align:middle;margin-left:8px;animation:blink 1s steps(2,start) infinite}
+    .cursor--amy{left:240px;top:160px;background:linear-gradient(90deg,var(--accent),#4f46e5);}
+    .cursor--sam{left:540px;top:280px;background:linear-gradient(90deg,var(--accent2),#06b6d4);}
+    @keyframes blink{50%{opacity:0}}
+
+    /* presence sidebar */
+    .sidebar{background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);padding:18px;border-radius:12px;min-height:70vh}
+    .section-title{font-weight:700;margin-bottom:8px}
+    .presence{display:flex;flex-direction:column;gap:10px}
+    .presence-row{display:flex;gap:10px;align-items:center}
+    .presence-row .name{font-weight:600}
+    .presence-row .small{font-size:13px;color:var(--muted)}
+
+    /* comment panel (checkbox hack) */
+    .comment-toggle{display:none}
+    .comment-btn{display:inline-flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;background:var(--glass);cursor:pointer}
+    .comments{margin-top:12px}
+    .comment{background:#041122;padding:10px;border-radius:8px;border-left:3px solid var(--accent);}
+    .comment .meta{font-size:13px;color:var(--muted)}
+
+    /* show comments when toggle checked */
+    .comment-toggle:checked ~ main .sidebar{display:block}
+
+    /* floating status */
+    .live-indicator{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;background:linear-gradient(90deg,#052e2e,#07305a);font-size:13px}
+    .dot{width:10px;height:10px;border-radius:999px;background:var(--ok);box-shadow:0 0 8px rgba(16,185,129,0.18)}
+
+    footer{max-width:var(--max-width);margin:18px auto;text-align:center;color:var(--muted);font-size:13px}
+
+    /* responsive */
+    @media (max-width:980px){main{grid-template-columns:1fr}.sidebar{order:2}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">ED</div>
+      <div>
+        <div class="title">Realtime Doc — Collaborative Editor (Mockup)</div>
+        <div class="meta">Shared document • Static demo</div>
+      </div>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:12px">
+      <label for="commentsToggle" class="comment-btn">💬 Comments</label>
+      <div class="live-indicator"><span class="dot"></span> Live</div>
+      <div class="collab" style="margin-left:12px">
+        <div class="avatar">AM<div class="status-dot status-editing"></div></div>
+        <div class="avatar">SA<div class="status-dot status-online"></div></div>
+        <div class="avatar">MR<div class="status-dot status-online"></div></div>
+      </div>
+    </div>
+  </header>
+
+  <input type="checkbox" id="commentsToggle" class="comment-toggle" />
+
+  <main>
+    <section class="editor-card">
+      <div class="doc-toolbar">
+        <div>
+          <div class="doc-title">Project Plan — Realtime Editor</div>
+          <div class="meta">Updated 5 minutes ago • 3 editors online</div>
+        </div>
+        <div style="flex:1"></div>
+        <div class="tool">Share</div>
+        <div class="tool">History</div>
+        <div class="tool active">Suggest</div>
+      </div>
+
+      <div class="doc" contenteditable="true" aria-label="Document content">
+        <h2>Design & Development Plan</h2>
+        <p>Goal: Build a collaborative document editor that supports real-time concurrent editing, presence, per-user cursors, comments, and version history.</p>
+        <p>Architecture notes: Use an Operational Transform (OT) or CRDT backend to merge concurrent edits, WebSocket for low-latency messaging, and persisted storage for documents.</p>
+        <h3>Milestones</h3>
+        <ol>
+          <li>Scaffold & authentication</li>
+          <li>Realtime sync (CRDT/OT)</li>
+          <li>Comments & suggestions</li>
+          <li>Export / history</li>
+        </ol>
+        <p>Collaborator highlights and cursors are shown on the page as visuals (static in this demo).</p>
+      </div>
+
+      <!-- Simulated cursors (visual only) -->
+      <div class="cursor cursor--amy">AM <span class="caret"></span></div>
+      <div class="cursor cursor--sam">SA <span class="caret"></span></div>
+
+    </section>
+
+    <aside class="sidebar">
+      <div>
+        <div class="section-title">People</div>
+        <div class="presence">
+          <div class="presence-row"><div class="avatar">AM</div><div><div class="name">Amy</div><div class="small">Editing — line 12</div></div></div>
+          <div class="presence-row"><div class="avatar">SA</div><div><div class="name">Sam</div><div class="small">Viewing</div></div></div>
+          <div class="presence-row"><div class="avatar">MR</div><div><div class="name">Mithun</div><div class="small">You — owner</div></div></div>
+        </div>
+      </div>
+
+      <div style="margin-top:16px">
+        <div class="section-title">Comments</div>
+        <div class="comments">
+          <div class="comment"><div style="font-weight:700">Amy</div><div class="meta">Looks good — consider adding a diagram here.</div></div>
+          <div class="comment"><div style="font-weight:700">Sam</div><div class="meta">Typo on line 3.</div></div>
+        </div>
+      </div>
+
+      <div style="margin-top:16px">
+        <div class="section-title">Document info</div>
+        <div class="small">Created: Aug 10, 2025</div>
+        <div class="small">Version: 12</div>
+        <div class="small">Words: 412</div>
+      </div>
+    </aside>
+  </main>
+
+  <footer>Note: This is a static HTML/CSS mockup. Real-time collaboration (synchronizing multiple users, conflict resolution, live cursors, comments persisted across users) requires JavaScript/WebSocket and a backend implementing OT or CRDT.</footer>
+</body>
+</html>

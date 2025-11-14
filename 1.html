@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Modern Portfolio — Animated</title>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome for icons -->
+  <script src="https://kit.fontawesome.com/a2d9b1f6d1.js" crossorigin="anonymous"></script>
+
+  <style>
+    :root{
+      --bg:#0f1724;
+      --card:#0b1220;
+      --muted:#94a3b8;
+      --accent:#7c3aed; /* purple */
+      --glass: rgba(255,255,255,0.04);
+      --radius:14px;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,#071025 0%,var(--bg) 100%);color:#e6eef8}
+
+    header{position:fixed;left:0;right:0;top:16px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;z-index:40}
+    .logo{display:flex;gap:12px;align-items:center}
+    .logo .mark{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#4f46e5);display:flex;align-items:center;justify-content:center;font-weight:800;color:white}
+    nav{display:flex;gap:18px;align-items:center}
+    nav a{color:var(--muted);text-decoration:none;padding:10px;border-radius:10px;transition:all .25s}
+    nav a:hover{color:white;background:linear-gradient(180deg,rgba(255,255,255,0.04),transparent)}
+    .cta{padding:8px 12px;border-radius:10px;background:linear-gradient(90deg,var(--accent),#4f46e5);box-shadow:0 6px 20px rgba(124,58,237,0.18);cursor:pointer}
+
+    main{position:relative;z-index:1}
+    .hero{display:flex;align-items:center;min-height:100vh;padding:120px 8vw 80px;gap:48px}
+    .hero .left{flex:1;max-width:780px}
+    .eyebrow{display:inline-flex;align-items:center;gap:10px;color:var(--muted);font-size:14px}
+    .title{font-size:44px;line-height:1.02;margin:18px 0;font-weight:800}
+    .title .accent{background:linear-gradient(90deg,#fff, rgba(255,255,255,0.6));-webkit-background-clip:text;background-clip:text;color:transparent}
+    .lead{color:var(--muted);font-size:18px;max-width:52ch}
+    .hero .actions{margin-top:26px;display:flex;gap:12px}
+
+    /* Portfolio grid */
+    .section{padding:110px 8vw}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+    .card{background:var(--card);padding:18px;border-radius:14px;backdrop-filter: blur(6px);box-shadow:0 6px 30px rgba(2,6,23,0.6);transition:transform .45s, box-shadow .45s}
+    .card:hover{transform:translateY(-10px) scale(1.02);box-shadow:0 18px 50px rgba(2,6,23,0.75)}
+    .card img{width:100%;height:190px;object-fit:cover;border-radius:10px}
+    .card h4{margin:12px 0 6px}
+    .card p{color:var(--muted);font-size:14px}
+
+    /* contact */
+    .contact{display:grid;grid-template-columns:1fr 420px;gap:24px;align-items:start}
+    .glass{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:18px;border-radius:12px}
+    .form input,.form textarea{width:100%;padding:12px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:inherit;margin-top:10px}
+    .btn{display:inline-flex;align-items:center;padding:10px 14px;border-radius:10px;background:var(--accent);cursor:pointer}
+
+    footer{padding:32px 8vw;color:var(--muted);font-size:14px}
+
+    /* responsive */
+    @media (max-width:980px){.grid{grid-template-columns:repeat(2,1fr)}.hero{padding:100px 6vw}}
+    @media (max-width:720px){.grid{grid-template-columns:1fr}.hero{flex-direction:column;align-items:flex-start;padding-top:140px}.contact{grid-template-columns:1fr}}
+
+    /* Floating 3D canvas full-bleed */
+    #three-canvas{position:fixed;right:0;left:0;top:0;bottom:0;z-index:0;pointer-events:none}
+
+    /* small helpers */
+    .muted{color:var(--muted)}
+    .center{display:flex;align-items:center;justify-content:center}
+
+    /* subtle entrance animations (fallback for users without JS) */
+    .fade-in{opacity:0;transform:translateY(14px);}
+  </style>
+</head>
+<body>
+  <canvas id="three-canvas"></canvas>
+
+  <header>
+    <div class="logo">
+      <div class="mark">MR</div>
+      <div>
+        <div style="font-weight:700">Mithun Reddy</div>
+        <div style="font-size:12px;color:var(--muted)">Frontend • WebGL • Animations</div>
+      </div>
+    </div>
+    <nav>
+      <a href="#about">About</a>
+      <a href="#work">Work</a>
+      <a href="#skills">Skills</a>
+      <a href="#contact">Contact</a>
+      <button class="cta" id="certificateBtn">Download Certificate</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="left">
+        <div class="eyebrow fade-in">👋 Hi, I'm a creative developer</div>
+        <h1 class="title fade-in">I build beautiful, performant <span class="accent">web experiences</span> with motion.</h1>
+        <p class="lead fade-in">I design and develop interactive user experiences using modern CSS, GSAP for animation choreography, and Three.js for immersive 3D backgrounds. My focus is on performance, accessibility and delightful micro-interactions.</p>
+
+        <div class="actions fade-in">
+          <a class="btn" href="#work"><i class="fa fa-briefcase" style="margin-right:8px"></i> View Work</a>
+          <a class="btn" href="#contact" style="background:transparent;border:1px solid rgba(255,255,255,0.06);">Let's talk</a>
+        </div>
+
+        <div style="margin-top:26px;display:flex;gap:12px;align-items:center" class="fade-in">
+          <div class="glass" style="padding:10px;border-radius:10px">⭐ Available for internships & freelance</div>
+          <div class="muted">Based in India • Open to remote</div>
+        </div>
+      </div>
+
+      <div style="flex:0 0 420px;position:relative" class="fade-in">
+        <div class="glass" style="padding:20px;border-radius:18px;min-height:320px;display:flex;flex-direction:column;justify-content:center">
+          <div style="font-weight:700;font-size:18px">Featured Project</div>
+          <div style="margin-top:12px;color:var(--muted)">Realtime Blood Donation & Request System — Full stack app with WebSockets, notification routing and donor matching.</div>
+          <div style="display:flex;gap:10px;margin-top:18px">
+            <a class="btn"><i class="fa fa-eye" style="margin-right:8px"></i> Live</a>
+            <a class="btn" style="background:transparent;border:1px solid rgba(255,255,255,0.06)"><i class="fa fa-code" style="margin-right:8px"></i> Code</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="work" class="section">
+      <h2 style="font-size:28px;margin-bottom:18px">Selected Work</h2>
+      <div class="grid" id="projectsGrid">
+        <!-- Cards populated by JS -->
+      </div>
+    </section>
+
+    <section id="skills" class="section">
+      <h2 style="font-size:28px;margin-bottom:18px">Skills & Tools</h2>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <span class="glass" style="padding:10px 12px">HTML</span>
+        <span class="glass" style="padding:10px 12px">CSS / Animations</span>
+        <span class="glass" style="padding:10px 12px">JavaScript</span>
+        <span class="glass" style="padding:10px 12px">GSAP</span>
+        <span class="glass" style="padding:10px 12px">Three.js</span>
+        <span class="glass" style="padding:10px 12px">WebSockets</span>
+      </div>
+    </section>
+
+    <section id="contact" class="section">
+      <h2 style="font-size:28px;margin-bottom:18px">Get in touch</h2>
+      <div class="contact">
+        <div>
+          <div class="glass">
+            <h3>Contact</h3>
+            <p class="muted">I'm open to internships, freelance projects and collaboration. Send a quick note — I'll reply within a few days.</p>
+            <div style="display:flex;gap:10px;margin-top:12px">
+              <div class="glass">📧 mithun@example.com</div>
+              <div class="glass">🌐 github.com/mithun</div>
+            </div>
+          </div>
+
+          <div style="margin-top:18px">
+            <h4>About this internship certificate</h4>
+            <p class="muted">A completion certificate is issued on your internship end date. Click the button on the header to generate a printable certificate (edit the fields in the modal first).</p>
+          </div>
+        </div>
+
+        <div class="glass form">
+          <h3 style="margin-top:0">Send a message</h3>
+          <input placeholder="Your name" id="name" />
+          <input placeholder="Your email" id="email" />
+          <textarea rows="6" placeholder="Message" id="message"></textarea>
+          <div style="margin-top:10px;display:flex;gap:10px;justify-content:flex-end">
+            <button class="btn" id="sendBtn">Send</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      © <span id="year"></span> Mithun Reddy — Crafted with ✨ and motion.
+    </footer>
+  </main>
+
+  <!-- Certificate modal (hidden by default) -->
+  <div id="certModal" style="position:fixed;inset:0;background:rgba(2,6,23,0.6);display:none;align-items:center;justify-content:center;z-index:60">
+    <div style="width:min(920px,96vw);max-height:90vh;overflow:auto;background:#071025;padding:18px;border-radius:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3 style="margin:0">Internship Completion Certificate</h3>
+        <button id="closeCert" style="background:transparent;border:0;color:var(--muted);font-size:18px">✕</button>
+      </div>
+
+      <div style="display:flex;gap:12px;margin-top:18px">
+        <div style="flex:1">
+          <label class="muted">Recipient name</label>
+          <input id="certName" placeholder="Mithun Reddy" style="width:100%;padding:10px;margin-top:6px;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,0.03)" />
+          <label class="muted" style="margin-top:12px;display:block">Internship title</label>
+          <input id="certRole" placeholder="Frontend Developer Intern" style="width:100%;padding:10px;margin-top:6px;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,0.03)" />
+          <label class="muted" style="margin-top:12px;display:block">End date</label>
+          <input id="certEnd" type="date" style="width:100%;padding:10px;margin-top:6px;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,0.03)" />
+
+          <div style="display:flex;gap:8px;margin-top:12px;justify-content:flex-end">
+            <button class="btn" id="downloadCert">Download Certificate</button>
+          </div>
+        </div>
+
+        <div style="flex:1">
+          <!-- SVG preview -->
+          <div id="certPreview" style="background:white;color:black;padding:16px;border-radius:8px"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.150.1/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.2/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.2/dist/ScrollTrigger.min.js"></script>
+
+  <script>
+    // Helper: simple projects data
+    const projects = [
+      {title:'Realtime Blood Donation Portal',desc:'Full-stack app with WebSocket notifications and donor matching.',img:'https://images.unsplash.com/photo-1582719478250-3c0aa8be7e9e?w=1200&q=60'},
+      {title:'Interactive CV',desc:'Resume as a web app with micro-interactions.',img:'https://images.unsplash.com/photo-1556157382-97eda2d62296?w=1200&q=60'},
+      {title:'3D Product Showcase',desc:'Three.js product configurator with shaders.',img:'https://images.unsplash.com/photo-1545239351-1141bd82e8a6?w=1200&q=60'},
+      {title:'Attendance Alert System',desc:'Aho-Corasick based real-time keyword alert dashboard.',img:'https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=1200&q=60'},
+      {title:'Smart Carbon Footprint',desc:'Evaluation & tracking tool with visualizer.',img:'https://images.unsplash.com/photo-1503602642458-232111445657?w=1200&q=60'},
+      {title:'Personal Blog',desc:'Fast, accessible statically generated blog.',img:'https://images.unsplash.com/photo-1470115636492-6d2b56f9146f?w=1200&q=60'},
+    ];
+
+    // populate project grid
+    const grid = document.getElementById('projectsGrid');
+    projects.forEach(p=>{
+      const el = document.createElement('div'); el.className='card fade-in';
+      el.innerHTML = `\n        <img src="${p.img}" loading="lazy" alt="${p.title}"/>\n        <h4>${p.title}</h4>\n        <p class="muted">${p.desc}</p>\n      `;
+      grid.appendChild(el);
+    });
+
+    // set year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // GSAP entry animations and scroll triggers
+    gsap.registerPlugin(ScrollTrigger);
+    gsap.utils.toArray('.fade-in').forEach((el,i)=>{
+      gsap.to(el,{opacity:1,y:0,duration:0.9,delay:0.08*i,ease:'power3.out'});
+    });
+
+    gsap.from('header',{y:-40,opacity:0,duration:0.8,ease:'power2.out'});
+
+    gsap.from('.card',{y:30,opacity:0,duration:0.9,stagger:0.12,scrollTrigger:{trigger:'#work',start:'top 80%'}});
+
+    // subtle parallax on hero text
+    gsap.to('.title',{y: -8, scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:1}});
+
+    // Three.js animated particles background
+    (function(){
+      const canvas = document.getElementById('three-canvas');
+      const renderer = new THREE.WebGLRenderer({canvas,alpha:true});
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(45,innerWidth/innerHeight,0.1,2000);
+      camera.position.set(0,0,80);
+
+      // particles
+      const particleCount = 1200;
+      const geometry = new THREE.BufferGeometry();
+      const positions = new Float32Array(particleCount*3);
+      const sizes = new Float32Array(particleCount);
+      for(let i=0;i<particleCount;i++){
+        positions[i*3] = (Math.random()-0.5)*240;
+        positions[i*3+1] = (Math.random()-0.5)*120;
+        positions[i*3+2] = (Math.random()-0.5)*200;
+        sizes[i]=Math.random()*2.5+0.6;
+      }
+      geometry.setAttribute('position', new THREE.BufferAttribute(positions,3));
+      geometry.setAttribute('size', new THREE.BufferAttribute(sizes,1));
+
+      const material = new THREE.PointsMaterial({size:1.8,transparent:true,opacity:0.6,color:0xffffff});
+      const points = new THREE.Points(geometry,material);
+      scene.add(points);
+
+      function resize(){
+        const w=innerWidth,h=innerHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();
+      }
+      addEventListener('resize',resize);
+      resize();
+
+      let t=0;
+      function animate(){
+        t+=0.0025;
+        // make particles gradually move
+        const positions = geometry.attributes.position.array;
+        for(let i=0;i<particleCount;i++){
+          positions[i*3+2]+=Math.sin(t + i)*0.08; // tiny z motion
+          positions[i*3]+=Math.cos(t*0.6 + i)*0.02; // x wobble
+        }
+        geometry.attributes.position.needsUpdate=true;
+
+        points.rotation.y += 0.0008;
+        renderer.render(scene,camera);
+        requestAnimationFrame(animate);
+      }
+      animate();
+    })();
+
+    // Certificate generation
+    const certModal = document.getElementById('certModal');
+    const certBtn = document.getElementById('certificateBtn');
+    const closeCert = document.getElementById('closeCert');
+    const certPreview = document.getElementById('certPreview');
+
+    function renderCert(name, role, endDate){
+      // Simple SVG certificate template
+      const svg = `<?xml version="1.0" encoding="utf-8"?>\n<svg xmlns='http://www.w3.org/2000/svg' width='800' height='560' viewBox='0 0 800 560'>\n  <rect fill='#0b1220' width='100%' height='100%' rx='24'/>\n  <g transform='translate(32,32)'>\n    <rect x='0' y='0' width='736' height='496' rx='12' fill='#fff' opacity='0.06'/>\n    <text x='48' y='80' fill='#fff' font-size='18' font-family='Inter, Arial' opacity='0.9'>CodTech Institute</text>\n    <text x='48' y='140' fill='#fff' font-size='28' font-weight='700' font-family='Inter, Arial'>Certificate of Completion</text>\n    <text x='48' y='200' fill='#94a3b8' font-size='14'>This certificate is awarded to</text>\n    <text x='48' y='250' fill='#fff' font-size='26' font-weight='700'>${escapeXml(name)}</text>\n    <text x='48' y='290' fill='#94a3b8' font-size='15'>For successfully completing the internship as</text>\n    <text x='48' y='330' fill='#fff' font-size='18' font-weight='600'>${escapeXml(role)}</text>\n    <text x='48' y='392' fill='#94a3b8' font-size='13'>End date: ${endDate}</text>\n    <rect x='520' y='380' width='180' height='48' rx='8' fill='rgba(124,58,237,0.95)'/>\n    <text x='550' y='410' fill='#fff' font-size='14' font-weight='700'>Authorized</text>\n  </g>\n</svg>`;
+      certPreview.innerHTML = svg;
+      return svg;
+    }
+
+    function escapeXml(unsafe){return unsafe.replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c];});}
+
+    certBtn.addEventListener('click',()=>{certModal.style.display='flex';
+      // prefill with current values
+      document.getElementById('certName').value = document.getElementById('name').value || 'Mithun Reddy';
+      document.getElementById('certRole').value = document.getElementById('certRole').value || 'Frontend Developer Intern';
+      document.getElementById('certEnd').value = document.getElementById('certEnd').value || new Date().toISOString().slice(0,10);
+      renderCert(document.getElementById('certName').value, document.getElementById('certRole').value, document.getElementById('certEnd').value);
+    });
+    closeCert.addEventListener('click',()=>certModal.style.display='none');
+
+    // live preview updates
+    ['certName','certRole','certEnd'].forEach(id=>{
+      document.getElementById(id).addEventListener('input',()=>{
+        renderCert(document.getElementById('certName').value || 'Name', document.getElementById('certRole').value || 'Role', document.getElementById('certEnd').value || 'End Date');
+      });
+    });
+
+    document.getElementById('downloadCert').addEventListener('click',()=>{
+      const name = document.getElementById('certName').value || 'Mithun Reddy';
+      const role = document.getElementById('certRole').value || 'Frontend Developer Intern';
+      const end = document.getElementById('certEnd').value || new Date().toISOString().slice(0,10);
+      const svg = renderCert(name,role,end);
+      const blob = new Blob([svg],{type:'image/svg+xml'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href=url; a.download = `${name.replace(/\s+/g,'_')}_certificate.svg`; a.click(); URL.revokeObjectURL(url);
+    });
+
+    // send button (mock)
+    document.getElementById('sendBtn').addEventListener('click',()=>{
+      const n = document.getElementById('name').value || 'Guest';
+      gsap.to('.form',{opacity:0.6,duration:0.2});
+      setTimeout(()=>{alert('Thanks '+n+" — message sent (demo).");gsap.to('.form',{opacity:1,duration:0.2})},500);
+    });
+  </script>
+</body>
+</html>

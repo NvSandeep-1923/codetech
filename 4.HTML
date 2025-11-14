@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My PWA App</title>
+  
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="manifest.json" />
+  
+  <!-- Basic Styles -->
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      color: #333;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px;
+    }
+    header {
+      font-size: 32px;
+      font-weight: bold;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      max-width: 480px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      text-align: center;
+    }
+    button {
+      margin-top: 20px;
+      padding: 10px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      background: #0077ff;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #005fd1;
+    }
+  </style>
+</head>
+<body>
+  <header>PWA Starter App</header>
+
+  <div class="card">
+    <h2>Welcome!</h2>
+    <p>This is a Progressive Web App starter template. It works offline and can be installed like a mobile app.</p>
+    <button onclick="notify()">Send Test Notification</button>
+  </div>
+
+  <script>
+    // Register Service Worker
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("service-worker.js");
+    }
+
+    // Simple Notification
+    function notify() {
+      Notification.requestPermission().then(function (perm) {
+        if (perm === "granted") {
+          new Notification("Hello from your PWA!", { body: "This notification works offline too." });
+        }
+      });
+    }
+  </script>
+</body>
+</html>
+
+<!-- manifest.json -->
+{
+  "name": "My PWA App",
+  "short_name": "PWA App",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0077ff",
+  "icons": []
+}
+
+<!-- service-worker.js -->
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open("pwa-cache").then((cache) => {
+      return cache.addAll(["./", "./index.html"]);
+    })
+  );
+});
+
+self.addEventListener("fetch", (event) => {
+  event.respondWith(
+    caches.match(event.request).then((response) => {
+      return response || fetch(event.request);
+    })
+  );
+});
